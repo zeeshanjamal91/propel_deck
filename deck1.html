@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propel - Pitch Deck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* Presentation Container */
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Individual Slides */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            background-color: #0a0a0a;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.05);
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+
+        .nav-controls:hover {
+            opacity: 1;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0, 242, 255, 0.2);
+            border-color: #00f2ff;
+        }
+
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Press Enter to Start */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            gap: 30px;
+        }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .start-text {
+            font-size: 24px;
+            color: #00f2ff;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Typography & Design Elements */
+        .hero-text {
+            font-size: clamp(60px, 8vw, 100px);
+            font-weight: 900;
+            margin: 0;
+            line-height: 0.9;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .sub-text {
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 300;
+            color: #a0a0a0;
+            margin-top: 20px;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        .accent { color: #00f2ff; }
+        .accent-red { color: #ff0055; }
+        .accent-green { color: #00ff88; }
+
+        .logo {
+            max-width: 500px;
+            width: 80%;
+            height: auto;
+            filter: drop-shadow(0 0 30px rgba(0, 242, 255, 0.3));
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            filter: drop-shadow(0 0 50px rgba(0, 242, 255, 0.6));
+            transform: scale(1.05);
+        }
+
+        .competitor-logo {
+            max-width: 150px;
+            width: 100%;
+            height: auto;
+            opacity: 0.7;
+            filter: grayscale(50%) brightness(1.2);
+            transition: all 0.3s ease;
+            margin: 15px 0;
+        }
+
+        .competitor-logo:hover {
+            opacity: 0.9;
+            filter: grayscale(30%) brightness(1.3);
+            transform: scale(1.05);
+        }
+
+        .competitors-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .big-icon {
+            font-size: clamp(120px, 15vw, 180px);
+            margin-bottom: 30px;
+            color: #00f2ff;
+            filter: drop-shadow(0 0 20px rgba(0, 242, 255, 0.4));
+        }
+
+        /* Layouts */
+        .split-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .split-left, .split-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+        }
+
+        .content-layer {
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Grids */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 60px;
+            width: 80%;
+            margin-top: 40px;
+        }
+
+        .grid-item {
+            text-align: center;
+        }
+
+        .grid-icon { 
+            font-size: clamp(40px, 5vw, 60px);
+            color: #00f2ff;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon {
+            width: clamp(80px, 10vw, 120px);
+            height: clamp(80px, 10vw, 120px);
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 242, 255, 0.7), rgba(0, 242, 255, 0.15));
+            border-radius: 20px;
+            border: 2px solid rgba(0, 242, 255, 0.9);
+            filter: drop-shadow(0 0 30px rgba(0, 242, 255, 1)) brightness(1.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature-icon:hover {
+            background: linear-gradient(135deg, rgba(0, 242, 255, 0.35), rgba(0, 242, 255, 0.25));
+            border-color: rgba(0, 242, 255, 0.9);
+            filter: drop-shadow(0 0 40px rgba(0, 242, 255, 1)) brightness(1.3);
+            transform: scale(1.1);
+        }   
+
+        .grid-text { 
+            font-size: clamp(18px, 2vw, 24px);
+            font-weight: 700;
+        }
+
+        /* Full screen mode indicator */
+        .fullscreen-hint {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.3);
+            z-index: 999;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .split-layout {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="start-screen" id="startScreen">
+    <img src="./propel_logo.png" alt="Propel" class="logo" onerror="this.style.display='none'; document.getElementById('fallbackTitle1').style.display='block';">
+    <h1 class="hero-text" id="fallbackTitle1" style="display: none;">PROPEL</h1>
+    <p class="start-text">Click anywhere or press any key to start</p>
+    <p style="font-size: 16px; color: #666;">Use arrow keys, spacebar, or click to navigate</p>
+</div>
+
+<div class="presentation" id="presentation">
+
+    <!-- Slide 1: Title -->
+    <div class="slide active">
+        <div class="content-layer">
+            <img src="./propel_logo.png" alt="Propel" class="logo" style="margin-bottom: 10px;">
+            <h1 class="hero-text accent">Propel AI</h1>
+            <p class="sub-text" style="margin-top: 30px;">Your Unfair Advantage in the Job Market.</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: The Problem (Part 1 - The Pain) -->
+    <div class="slide">
+        <i class="fa-solid fa-link-slash big-icon" style="font-size: clamp(150px, 18vw, 200px); color: #ff0055;"></i>
+        <h1 class="hero-text">THE SYSTEM<br>IS <span class="accent-red">BROKEN</span></h1>
+    </div>
+
+    <!-- Slide 3: The Problem (Part 2 - The Metric) -->
+    <div class="slide">
+        <h1 class="hero-text" style="font-size: clamp(120px, 20vw, 220px); color: #ff0055;">75%</h1>
+        <h2 class="sub-text" style="font-size: clamp(28px, 4vw, 40px); color: #fff;">Resumes Rejected by ATS<br>Before Human Review</h2>
+    </div>
+
+    <!-- Slide 4: The Solution (High Level) -->
+    <div class="slide">
+        <div class="content-layer">
+            <i class="fa-solid fa-brain big-icon"></i>
+            <h1 class="hero-text">INTELLIGENT<br>ASSISTANCE</h1>
+            <p class="sub-text">End-to-End Automation from Discovery to Offer</p>
+        </div>
+    </div>
+
+    <!-- Slide 5: Propel AI -->
+    <div class="slide">
+        <div class="content-layer">
+            <img src="./propel_logo.png" alt="Propel" class="logo" style="margin-bottom: 10px;">
+            <h1 class="hero-text accent">Propel AI</h1>
+            <p class="sub-text" style="margin-top: 30px;">Handles everything between you and your dream Job</p>
+        </div>
+    </div>
+
+    <!-- Slide 6: The Solution (Core Features) -->
+    <div class="slide">
+        <h2 class="hero-text" style="font-size: clamp(40px, 6vw, 60px); margin-bottom: 60px;">CORE ENGINE</h2>
+        <div class="grid-3">
+            <div class="grid-item">
+                <img src="./optimization.png" alt="ATS Optimization" class="feature-icon">
+                <div class="grid-text">ATS Optimization</div>
+            </div>
+            <div class="grid-item">
+                <img src="./auto_apply.png" alt="Auto-Apply" class="feature-icon">
+                <div class="grid-text">Auto-Apply</div>
+            </div>
+            <div class="grid-item">
+                <img src="./interview.png" alt="Interview Prep" class="feature-icon">
+                <div class="grid-text">Company Intel + Interview Prep</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Target Market -->
+    <div class="slide">
+        <div class="split-layout">
+            <div class="split-left">
+                <h1 class="hero-text accent" style="font-size: clamp(100px, 15vw, 180px);">40M</h1>
+            </div>
+            <div class="split-right" style="align-items: flex-start;">
+                <h2 class="hero-text" style="font-size: clamp(40px, 6vw, 60px); text-align: left;">TECH<br>GRADUATES</h2>
+                <p class="sub-text" style="text-align: left;">Every year globally</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Unique Value Proposition -->
+    <div class="slide">
+        <h1 class="hero-text" style="font-size: clamp(40px, 6vw, 60px); margin-bottom: 50px;">THE GAP WE FILL</h1>
+        <div class="split-layout">
+            <div class="split-left" style="opacity: 0.4;">
+                <h2 style="font-size: clamp(30px, 4vw, 40px); margin-bottom: 30px;">THEM</h2>
+                <div class="competitors-container">
+                    <img src="./aiapply.png" alt="AI Apply" class="competitor-logo">
+                    <img src="./jobright.svg" alt="JobRight" class="competitor-logo">
+                    <img src="./career_flow.avif" alt="Career Flow" class="competitor-logo">
+                </div>
+                <p style="font-size: clamp(16px, 2vw, 20px); margin-top: 30px;">Cover the Bits</p>
+            </div>
+            <div class="split-right" style="border-left: 4px solid #00f2ff;">
+                <h2 style="font-size: clamp(35px, 5vw, 50px);" class="accent">US</h2>
+                <p style="font-size: clamp(22px, 3vw, 30px); font-weight: 700;">The Whole Journey</p>
+                <p style="font-size: clamp(16px, 2vw, 20px); color: #aaa;">Cover everything for you</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Go-To-Market -->
+    <div class="slide">
+        <h1 class="hero-text" style="font-size: clamp(40px, 6vw, 60px); margin-bottom: 80px;">GO TO MARKET</h1>
+        <div style="display: flex; align-items: center; gap: clamp(20px, 4vw, 40px); flex-wrap: wrap; justify-content: center;">
+            <div style="text-align: center;">
+                <i class="fa-solid fa-users" style="font-size: clamp(40px, 5vw, 60px); color: #fff;"></i>
+                <h3 style="font-size: clamp(20px, 3vw, 30px);">B2C Freemium</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="font-size: clamp(30px, 4vw, 40px); color: #333;"></i>
+            <div style="text-align: center;">
+                <i class="fa-solid fa-star" style="font-size: clamp(40px, 5vw, 60px); color: #00f2ff;"></i>
+                <h3 style="font-size: clamp(20px, 3vw, 30px);">Premium Subs</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right" style="font-size: clamp(30px, 4vw, 40px); color: #333;"></i>
+            <div style="text-align: center;">
+                <i class="fa-solid fa-building" style="font-size: clamp(40px, 5vw, 60px); color: #fff;"></i>
+                <h3 style="font-size: clamp(20px, 3vw, 30px);">B2B Enterprise</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Impact & Traction -->
+    <div class="slide">
+        <h1 class="hero-text" style="font-size: clamp(120px, 18vw, 200px); color: #00ff88;">&lt; 2 MIN</h1>
+        <p class="sub-text">Average Application Time</p>
+    </div>
+
+    <!-- Slide 10: The Team -->
+    <div class="slide">
+        <h1 class="hero-text" style="font-size: clamp(40px, 6vw, 60px); margin-bottom: 60px;">THE BUILDERS</h1>
+        <div class="grid-3" style="width: 60%; grid-template-columns: 1fr 1fr;">
+            <div class="grid-item">
+                <div style="width: clamp(150px, 20vw, 200px); height: clamp(150px, 20vw, 200px); background: #333; border-radius: 50%; margin: 0 auto 20px; overflow: hidden; border: 4px solid #00f2ff;">
+                    <img src="https://ui-avatars.com/api/?name=Zeeshan+Jamal&background=00f2ff&color=000" alt="Zeeshan" style="width:100%; height:100%;">
+                </div>
+                <div class="grid-text">Zeeshan Jamal</div>
+                <div style="color: #aaa; font-size: clamp(14px, 1.8vw, 18px);">Founder & Tech Lead</div>
+            </div>
+            <div class="grid-item">
+                <div style="width: clamp(150px, 20vw, 200px); height: clamp(150px, 20vw, 200px); background: #333; border-radius: 50%; margin: 0 auto 20px; overflow: hidden; border: 4px solid #00f2ff;">
+                    <img src="https://ui-avatars.com/api/?name=Arfa+Khalid&background=00f2ff&color=000" alt="Arfa" style="width:100%; height:100%;">
+                </div>
+                <div class="grid-text">Arfa Khalid</div>
+                <div style="color: #aaa; font-size: clamp(14px, 1.8vw, 18px);">Co-Founder & Product</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: Thank You -->
+    <div class="slide">
+        <h1 class="hero-text">JOIN THE<br><span class="accent">REVOLUTION</span></h1>
+        <div style="margin-top: 60px; text-align: center;">
+            <p style="font-size: clamp(22px, 3vw, 30px);">zeeshan@propel-career.com</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Navigation Controls -->
+<div class="nav-controls">
+    <button class="nav-btn" id="prevBtn"><i class="fa-solid fa-arrow-left"></i></button>
+    <button class="nav-btn" id="nextBtn"><i class="fa-solid fa-arrow-right"></i></button>
+</div>
+
+<!-- Slide Counter -->
+<div class="slide-counter" id="slideCounter">1 / 11</div>
+
+<!-- Fullscreen Hint -->
+<div class="fullscreen-hint">Press F for fullscreen</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const presentation = document.getElementById('presentation');
+    const startScreen = document.getElementById('startScreen');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    // Start presentation
+    function startPresentation() {
+        startScreen.classList.add('hidden');
+        updateSlideCounter();
+    }
+
+    // Navigate to specific slide
+    function goToSlide(n) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = n;
+        if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+        if (currentSlide < 0) currentSlide = 0;
+        slides[currentSlide].classList.add('active');
+        updateSlideCounter();
+    }
+
+    // Next slide
+    function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+            goToSlide(currentSlide + 1);
+        }
+    }
+
+    // Previous slide
+    function prevSlide() {
+        if (currentSlide > 0) {
+            goToSlide(currentSlide - 1);
+        }
+    }
+
+    // Update slide counter
+    function updateSlideCounter() {
+        slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+    }
+
+    // Toggle fullscreen
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.log('Fullscreen request failed:', err);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+
+    // Event Listeners
+    
+    // Start screen - any key or click
+    startScreen.addEventListener('click', startPresentation);
+    document.addEventListener('keydown', function(e) {
+        if (!startScreen.classList.contains('hidden')) {
+            startPresentation();
+            return;
+        }
+    }, { once: true });
+
+    // Click to advance (except on buttons)
+    presentation.addEventListener('click', function(e) {
+        if (!e.target.closest('.nav-controls')) {
+            nextSlide();
+        }
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (startScreen.classList.contains('hidden')) {
+            switch(e.key) {
+                case 'ArrowRight':
+                case 'ArrowDown':
+                case 'PageDown':
+                case ' ': // Spacebar
+                    e.preventDefault();
+                    nextSlide();
+                    break;
+                case 'ArrowLeft':
+                case 'ArrowUp':
+                case 'PageUp':
+                    e.preventDefault();
+                    prevSlide();
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    goToSlide(0);
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    goToSlide(totalSlides - 1);
+                    break;
+                case 'f':
+                case 'F':
+                    toggleFullscreen();
+                    break;
+                case 'Escape':
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                    }
+                    break;
+            }
+        }
+    });
+
+    // Button navigation
+    nextBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        nextSlide();
+    });
+
+    prevBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        prevSlide();
+    });
+
+    // Mouse button navigation (for wireless presenters)
+    document.addEventListener('mouseup', function(e) {
+        if (startScreen.classList.contains('hidden')) {
+            // Button 3 = middle click, Button 4 = back, Button 5 = forward
+            if (e.button === 3 || e.button === 4) {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.button === 5) {
+                e.preventDefault();
+                nextSlide();
+            }
+        }
+    });
+
+    // Prevent context menu on right click
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+    });
+
+    // Swipe support for touch devices
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', function(e) {
+        touchStartX = e.changedTouches[0].screenX;
+    });
+
+    document.addEventListener('touchend', function(e) {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+    });
+
+    function handleSwipe() {
+        if (touchEndX < touchStartX - 50) {
+            nextSlide();
+        }
+        if (touchEndX > touchStartX + 50) {
+            prevSlide();
+        }
+    }
+</script>
+
+</body>
+</html>
